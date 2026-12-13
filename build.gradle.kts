@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "tech.argonariod.extension.intellij"
-version = "0.4.1"
+version = "0.2.0"
 
 repositories {
     mavenCentral()
@@ -25,12 +25,14 @@ val testIdeaHome = providers.gradleProperty("testIdeaHome").map(::resolveIdeaHom
 
 kotlin {
     jvmToolchain(21)
+    sourceSets.main { kotlin.srcDir("src/shared/kotlin") }
 }
 
 dependencies {
     intellijPlatform {
         if (localIdeaSdk == null) intellijIdea("2025.3") else local(localIdeaSdk)
         bundledPlugin("com.intellij.java")
+        bundledPlugin("org.jetbrains.kotlin")
     }
 }
 

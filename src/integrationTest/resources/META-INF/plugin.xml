@@ -1,9 +1,9 @@
 <idea-plugin>
-    <id>local.idea.constructorusages.integration-test</id>
+    <id>tech.argonariod.extension.constructorlens.integration-test</id>
     <name>Constructor Lens Integration Tests</name>
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.java</depends>
-    <depends>local.idea.constructorusages</depends>
+    <depends>tech.argonariod.extension.constructorlens</depends>
     <extensions defaultExtensionNs="com.intellij">
         <appStarter id="constructor-lens-integration-test"
                     implementation="tech.argonariod.extension.intellij.constructorlens.ConstructorLensIntegrationTestStarter"/>

@@ -1,0 +1,5 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="tech.argonariod.extension.constructorlens">
+        <constructorSearchProvider implementation="tech.argonariod.extension.intellij.constructorlens.kotlin.KotlinConstructorSearchProvider"/>
+    </extensions>
+</idea-plugin>

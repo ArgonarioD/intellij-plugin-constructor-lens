@@ -21,8 +21,8 @@ import com.intellij.usages.rules.UsageGroupingRuleProvider
 import java.util.Collections
 import java.util.WeakHashMap
 
-// Keep the persisted key from previous releases when the source package changes.
-private const val SHOW_CONSTRUCTORS_KEY = "local.idea.constructorusages.showConstructors"
+internal const val CONSTRUCTOR_LENS_ID = "tech.argonariod.extension.constructorlens"
+private const val SHOW_CONSTRUCTORS_KEY = "$CONSTRUCTOR_LENS_ID.showConstructors"
 private val enabledViews = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap<UsageView, Boolean>()))
 
 /** Per-popup visibility controls; the project-only filter registration cannot decide which toolbar needs the action. */
@@ -69,7 +69,7 @@ private object HideConstructors : UsageFilteringRule {
 }
 
 private class ShowConstructorsAction(private val project: Project) :
-    ToggleAction("Show Constructor Usages", "Show calls to implicit or generated constructors", constructorUsageIcon) {
+    ToggleAction("Show Constructor Usages", "Show constructor calls and arguments identified by Constructor Lens", constructorUsageIcon) {
     override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
     override fun isSelected(e: AnActionEvent): Boolean = areConstructorsShown(project)

@@ -1,0 +1,37 @@
+<idea-plugin require-restart="true">
+    <id>tech.argonariod.extension.constructorlens</id>
+    <name>Constructor Lens</name>
+    <vendor email="argonariod@outlook.com">ArgonarioD</vendor>
+    <description><![CDATA[
+        <p><b>Find where a Java object is created. Jump straight to the value passed to a field.</b></p>
+        <p>Press <b>⌘B</b> on a class or property declaration, or use <b>Show Usages</b>. The native popup has an independent constructor filter.</p>
+        <ul>
+            <li>Spot Java default constructors, implicit record constructors, and Lombok-generated constructors among ordinary class references.</li>
+            <li>Jump from a record component or Lombok field directly to its argument, such as <code>37</code> in <code>new User("Ada", 37)</code>.</li>
+        </ul>
+        <p><b>Legacy 0.1.x:</b> Java, records, and Lombok on IDEA 2024.1–2025.2.
+            <b>Modern 0.2.x:</b> also supports Kotlin (K2) on IDEA 2025.3–2026.3.</p>
+        <hr>
+        <p><b>找到 Java 对象在哪儿创建，直接跳到给属性传值的实参。</b></p>
+        <p>在类名或属性的声明处按 <b>⌘B</b>，或使用 <b>Show Usages（显示用法）</b>。构造器结果在原生弹窗里可以单独筛选。</p>
+        <ul>
+            <li>从普通类引用里辨认出 Java 默认构造器、record 隐式构造器和 Lombok 生成的构造器。</li>
+            <li>从 record 组件或 Lombok 字段直接跳到对应实参，例如 <code>new User("Ada", 37)</code> 里的 <code>37</code>。</li>
+        </ul>
+        <p><b>Legacy 0.1.x：</b>支持 IDEA 2024.1–2025.2 的 Java、record 和 Lombok。
+            <b>Modern 0.2.x：</b>支持 IDEA 2025.3–2026.3，还提供 Kotlin（K2）导航。</p>
+    ]]></description>
+    <change-notes><![CDATA[
+        <p>First Legacy release with Java, record, and Lombok constructor navigation.</p>
+        <p>Legacy 首发：支持 Java、record 和 Lombok 构造器导航。</p>
+    ]]></change-notes>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.idea</depends>
+    <depends>com.intellij.java</depends>
+    <extensions defaultExtensionNs="com.intellij">
+        <projectService serviceInterface="com.intellij.find.actions.ShowUsagesManager" overrides="true" client="local"
+                        serviceImplementation="tech.argonariod.extension.intellij.constructorlens.platform.NativeShowUsagesAdapter"/>
+        <usageGroupingRuleProvider implementation="tech.argonariod.extension.intellij.constructorlens.platform.ConstructorUsageGroupingProvider"/>
+        <usageFilteringRuleProvider implementation="tech.argonariod.extension.intellij.constructorlens.platform.ConstructorUsageRules"/>
+    </extensions>
+</idea-plugin>

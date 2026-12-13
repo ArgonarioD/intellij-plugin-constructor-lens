@@ -3,18 +3,18 @@ package tech.argonariod.extension.intellij.constructorlens.platform
 import com.intellij.find.actions.ShowUsagesActionHandler
 import com.intellij.find.actions.ShowUsagesManager
 import com.intellij.find.actions.ShowUsagesParameters
+import com.intellij.lang.Language
 import com.intellij.lang.java.JavaLanguage
-import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.extensions.ExtensionPointName
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
-import com.intellij.psi.PsiClass
 import com.intellij.psi.search.SearchScope
 import com.intellij.ui.popup.AbstractPopup
 import com.intellij.usages.Usage
-import com.intellij.usages.UsageInfo2UsageAdapter
 import com.intellij.usages.UsageSearcher
 import com.intellij.usages.impl.UsageViewImpl
-import tech.argonariod.extension.intellij.constructorlens.ImplicitConstructorTarget
+import tech.argonariod.extension.intellij.constructorlens.computeReadAction
 import java.util.concurrent.Future
 
 /** Adapts the result stream, leaving the native popup, action bindings, pagination, and navigation in place. */
@@ -26,28 +26,33 @@ internal class NativeShowUsagesAdapter : ShowUsagesManager() {
     ): Future<Collection<Usage>> {
         val handler = when {
             actionHandler is ConstructorUsageHandler -> actionHandler
-            actionHandler.targetLanguage == JavaLanguage.INSTANCE && PsiClass::class.java.isAssignableFrom(actionHandler.targetClass) &&
-                !DumbService.isDumb(usageView.project) -> {
-                val target = computeReadAction {
-                    ImplicitConstructorTarget.atDeclaration(parameters.editor)
-                }
-                target?.let { ConstructorUsageHandler(actionHandler, it) }
-            }
+            !DumbService.isDumb(usageView.project) ->
+                computeReadAction { findSearch(parameters.editor, actionHandler) }?.let { ConstructorUsageHandler(actionHandler, it) }
             else -> null
         }
         if (handler != null) ConstructorUsageRules.enable(usageView)
         return super.showElementUsagesWithResult(parameters, handler ?: actionHandler, usageView)
     }
+
+    private fun findSearch(editor: Editor?, handler: ShowUsagesActionHandler): ConstructorSearch? {
+        if (handler.targetLanguage != JavaLanguage.INSTANCE) {
+            return searchProviders.extensionList.firstNotNullOfOrNull { it.forDeclaration(editor, handler.targetLanguage, handler.targetClass) }
+        }
+        return javaConstructorSearch(editor, handler.targetClass)
+    }
+}
+
+private val searchProviders = ExtensionPointName.create<ConstructorSearchProvider>("$CONSTRUCTOR_LENS_ID.constructorSearchProvider")
+
+internal interface ConstructorSearchProvider {
+    fun forDeclaration(editor: Editor?, language: Language?, targetClass: Class<*>): ConstructorSearch?
 }
 
 private class ConstructorUsageHandler(
     private val original: ShowUsagesActionHandler,
-    private val target: ImplicitConstructorTarget,
+    private val target: ConstructorSearch,
 ) : ShowUsagesActionHandler by original {
-    override fun createUsageSearcher(): UsageSearcher {
-        val search = original.createUsageSearcher()
-        return UsageSearcher { processor -> search.generate { usage -> processor.process(classify(usage)) } }
-    }
+    override fun createUsageSearcher(): UsageSearcher = target.wrap(original.createUsageSearcher(), selectedScope)
 
     override fun showDialog(): ShowUsagesActionHandler? = withConstructorHandling(original.showDialog())
 
@@ -67,16 +72,4 @@ private class ConstructorUsageHandler(
 
     private fun withConstructorHandling(handler: ShowUsagesActionHandler?): ShowUsagesActionHandler? =
         handler?.let { ConstructorUsageHandler(it, target) }
-
-    private fun classify(usage: Usage): Usage {
-        if (usage !is UsageInfo2UsageAdapter) return usage
-        return computeReadAction {
-            val info = usage.usageInfo
-            if (target.matches(info)) ConstructorUsage(info) else usage
-        }
-    }
 }
-
-// ReadAction.computeBlocking was introduced in 2026.1; compute has the same blocking semantics.
-@Suppress("DEPRECATION")
-private inline fun <T> computeReadAction(crossinline action: () -> T): T = ReadAction.compute<T, RuntimeException> { action() }
