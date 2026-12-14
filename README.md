@@ -2,9 +2,16 @@
 
 [简体中文](README_zh.md)
 
+[![Constructor Lens on JetBrains Marketplace](https://img.shields.io/badge/JetBrains%20Marketplace-Constructor%20Lens-6B57FF?logo=jetbrains)](https://plugins.jetbrains.com/plugin/37318-constructor-lens)
+
 **Find where an object is created. Jump straight to the value passed to a field.**
 
 Constructor Lens adds a **Show Constructor Usages** filter to IntelliJ IDEA’s built-in usage popup. You can spot constructor calls among imports, type references, and other usages, or jump straight to the argument you’re investigating.
+
+![The Show Usages popup lists Java constructor calls, constructor references, and ordinary type references](assets/screenshots/java-constructor-usages.png)
+
+See how to find the matching argument for a [Java record component](assets/screenshots/java-record-arguments.png),
+a [Lombok field](assets/screenshots/lombok-constructor-arguments.png), or a [Kotlin property passed by name](assets/screenshots/kotlin-named-arguments.png).
 
 ## What you can do
 
@@ -25,19 +32,21 @@ Show usages on `User` to find the construction site. Show usages on `age` to jum
 
 ## Release lines
 
-| Release line | IntelliJ IDEA | Features | Installable version |
+| Release line | IntelliJ IDEA | Features | Version |
 | --- | --- | --- | --- |
 | **Modern `0.2.x`** | **2025.3–2026.3** | Java, records, Lombok, and Kotlin primary constructor and argument navigation (K2). | `0.2.0` |
-| **Legacy `0.1.x`** | **2024.1–2025.2** | Java, records, and Lombok. | `0.1.0` |
+| **Legacy `0.1.x`** | **2024.1–2025.2** | Java, records, and Lombok. | `0.1.1` |
 
-Both lines use the same plugin ID. Install the ZIP for your IDE version. See [Known issues](wiki/en/known-issues.md) for version-specific notes.
+Both lines use the same plugin ID. Marketplace offers the latest approved version compatible with your IDE.
+See [Known issues](wiki/en/known-issues.md) for version-specific notes.
 
 ## Install and try it
 
-1. Choose the ZIP for your IDEA version: Modern `constructor-lens-0.2.0.zip` or Legacy `constructor-lens-0.1.0.zip`.
-2. In IntelliJ IDEA, open **Settings → Plugins → ⚙ → Install Plugin from Disk…**, select the ZIP, and restart.
-3. In your code, put the caret on the class or property **declaration** and press **⌘B** on macOS, or run **Show Usages** from **Find Action**.
-4. Use **Show Constructor Usages** to toggle constructor results. The regular read and write filters remain independent.
+[![Install from Marketplace](https://img.shields.io/badge/Install%20from-Marketplace-2D7D46?logo=intellijidea)](https://plugins.jetbrains.com/plugin/37318-constructor-lens)
+
+1. In IntelliJ IDEA, open **Settings → Plugins → Marketplace**, search for **Constructor Lens**, and click **Install**. Restart when prompted.
+2. Put the caret on a class or property **declaration** and press **⌘B** on macOS, or run **Show Usages** from **Find Action**.
+3. Use **Show Constructor Usages** to toggle constructor results. The regular read and write filters remain independent.
 
 ## Build from source
 

@@ -8,7 +8,7 @@ plugins {
 }
 
 group = rootProject.group
-version = "0.1.0"
+version = "0.1.1"
 
 repositories {
     mavenCentral()
@@ -17,6 +17,12 @@ repositories {
 
 val legacyIdeaHome = providers.gradleProperty("legacyIdeaHome").map { rootProject.file(it) }
 base.archivesName = rootProject.name
+
+tasks.processResources {
+    from(rootProject.layout.projectDirectory.file("src/main/resources/META-INF/pluginIcon.svg")) {
+        into("META-INF")
+    }
+}
 
 kotlin {
     jvmToolchain(21)

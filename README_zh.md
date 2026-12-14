@@ -2,9 +2,16 @@
 
 [English](README.md)
 
+[![在 JetBrains Marketplace 查看 Constructor Lens](https://img.shields.io/badge/JetBrains%20Marketplace-Constructor%20Lens-6B57FF?logo=jetbrains)](https://plugins.jetbrains.com/plugin/37318-constructor-lens)
+
 **一眼找到对象在哪儿创建，直接跳到给属性传值的实参。**
 
 Constructor Lens 在 IntelliJ IDEA 原生用法弹窗里加了一个 **Show Constructor Usages（显示构造器用法）** 筛选。查类名时，不用从一堆导入和类型引用里找构造点；查属性时，也不用跳到调用处再数它是第几个参数。
+
+![在原生用法弹窗中区分 Java 构造调用、构造器引用和普通类型引用](assets/screenshots/java-constructor-usages.png)
+
+更多截图：[从 Java record 组件找实参](assets/screenshots/java-record-arguments.png) ·
+[从 Lombok 字段找实参](assets/screenshots/lombok-constructor-arguments.png) · [定位 Kotlin 命名实参](assets/screenshots/kotlin-named-arguments.png)。
 
 ## 可以查什么？
 
@@ -25,19 +32,20 @@ var user = new User("Ada", 37);
 
 ## 发布线
 
-| 发布线 | IntelliJ IDEA | 功能 | 可安装版本 |
+| 发布线 | IntelliJ IDEA | 功能 | 版本 |
 | --- | --- | --- | --- |
 | **Modern `0.2.x`** | **2025.3–2026.3** | Java、`record`、Lombok，以及 Kotlin 主构造器查找和实参跳转（K2）。 | `0.2.0` |
-| **Legacy `0.1.x`** | **2024.1–2025.2** | Java、`record` 和 Lombok。 | `0.1.0` |
+| **Legacy `0.1.x`** | **2024.1–2025.2** | Java、`record` 和 Lombok。 | `0.1.1` |
 
-两条发布线使用同一个插件 ID，手动安装时请选与 IDEA 版本对应的 ZIP。各版本的具体说明见[已知问题](wiki/zh/known-issues.md)。
+两条发布线使用同一个插件 ID，Marketplace 会提供与当前 IDE 兼容且已通过审核的最新版本。各版本的具体说明见[已知问题](wiki/zh/known-issues.md)。
 
 ## 安装和上手
 
-1. 按 IDEA 版本选择安装包：Modern `constructor-lens-0.2.0.zip` 或 Legacy `constructor-lens-0.1.0.zip`。
-2. 在 IntelliJ IDEA 打开 **Settings → Plugins → ⚙ → Install Plugin from Disk…**，选中 ZIP，重启 IDE。
-3. 把光标放在类名或属性的**声明处**。macOS 上按 **⌘B**，也可以在 **Find Action（查找操作）** 里运行 **Show Usages（显示用法）**。
-4. 用 **Show Constructor Usages** 单独显示或隐藏构造器结果，不影响普通的读写用法。
+[![从 Marketplace 安装](https://img.shields.io/badge/Install%20from-Marketplace-2D7D46?logo=intellijidea)](https://plugins.jetbrains.com/plugin/37318-constructor-lens)
+
+1. 在 IntelliJ IDEA 打开 **Settings → Plugins → Marketplace**，搜索 **Constructor Lens**，点击 **Install**，按提示重启。
+2. 把光标放在类名或属性的**声明处**。macOS 上按 **⌘B**，也可以在 **Find Action（查找操作）** 里运行 **Show Usages（显示用法）**。
+3. 用 **Show Constructor Usages** 单独显示或隐藏构造器结果，不影响普通的读写用法。
 
 ## 从源码构建
 

@@ -1,4 +1,4 @@
-<idea-plugin require-restart="true">
+<idea-plugin url="https://github.com/ArgonarioD/intellij-plugin-constructor-lens" require-restart="true">
     <id>tech.argonariod.extension.constructorlens</id>
     <name>Constructor Lens</name>
     <vendor email="argonariod@outlook.com">ArgonarioD</vendor>
@@ -22,8 +22,8 @@
             <b>Modern 0.2.x：</b>支持 IDEA 2025.3–2026.3，还提供 Kotlin（K2）导航。</p>
     ]]></description>
     <change-notes><![CDATA[
-        <p>First Legacy release with Java, record, and Lombok constructor navigation.</p>
-        <p>Legacy 首发：支持 Java、record 和 Lombok 构造器导航。</p>
+        <p>Added the missing plugin icon and a link to the source repository. Features and IDE compatibility are unchanged.</p>
+        <p>补齐插件图标和源码仓库链接，功能与 IDE 兼容范围不变。</p>
     ]]></change-notes>
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.idea</depends>
