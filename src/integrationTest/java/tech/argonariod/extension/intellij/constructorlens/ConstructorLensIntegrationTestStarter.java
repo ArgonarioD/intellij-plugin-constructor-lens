@@ -64,7 +64,7 @@ import com.intellij.util.ui.UIUtil;
 import org.jetbrains.annotations.NotNull;
 import tech.argonariod.extension.intellij.constructorlens.platform.ConstructorUsage;
 import tech.argonariod.extension.intellij.constructorlens.platform.ConstructorUsageGroupingProvider;
-import tech.argonariod.extension.intellij.constructorlens.platform.ConstructorUsageRules;
+import tech.argonariod.extension.intellij.constructorlens.platform.HideConstructors;
 import tech.argonariod.extension.intellij.constructorlens.platform.NativeShowUsagesAdapter;
 
 import javax.swing.JTable;
@@ -74,6 +74,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -220,9 +221,11 @@ public final class ConstructorLensIntegrationTestStarter implements ApplicationS
         try {
             Path sourcePath = Files.createDirectories(Path.of(args.get(1), "fixture", "src"));
             Path samplePath = Files.writeString(sourcePath.resolve("Cases.java"), SAMPLE);
+            Path narrowPath = Files.writeString(sourcePath.resolve("ScopeFixture.java"), "class ScopeFixture {\n    Defaulted first;\n    Defaulted second;\n}\n");
             int baseline = ApplicationInfo.getInstance().getBuild().getBaselineVersion();
-            Path kotlinPath = baseline >= 253 ? Files.writeString(sourcePath.resolve("Customers.kt"), KOTLIN_SAMPLE) : null;
-            Path lombokJar = args.size() > 3 ? Path.of(args.get(3)) : null;
+            boolean modern = args.get(3).equals("modern");
+            Path kotlinPath = modern ? Files.writeString(sourcePath.resolve("Customers.kt"), KOTLIN_SAMPLE) : null;
+            Path lombokJar = args.size() > 4 ? Path.of(args.get(4)) : null;
             Path lombokPath = lombokJar == null ? null : Files.writeString(sourcePath.resolve("Generated.java"), LOMBOK_SAMPLE);
             Project project = openProject(sourcePath, lombokJar, kotlinPath != null);
             DumbService.getInstance(project).waitForSmartMode();
@@ -240,6 +243,8 @@ public final class ConstructorLensIntegrationTestStarter implements ApplicationS
                         "new AllArguments()", 1, "new AllArguments(974L)", 0));
             }
             if (!isHeadless()) {
+                var narrow = Objects.requireNonNull(LocalFileSystem.getInstance().refreshAndFindFileByNioFile(narrowPath));
+                verifyPopup(project, sample, null, Set.of(), narrow);
                 verifyPopup(project, sample, null, Set.of());
                 verifyPopup(project, sample, "age", Set.of("21", "37", "42"));
                 if (baseline < 253) verifyPagination(project, sample);
@@ -352,18 +357,9 @@ public final class ConstructorLensIntegrationTestStarter implements ApplicationS
             var groups = grouping[0].getParentGroupsFor(constructor, UsageTarget.EMPTY_ARRAY);
             check(groups.size() == 1 && groups.get(0).getPresentableGroupText().isEmpty(), "Constructor group must not add a row label");
             check(grouping[0].getParentGroupsFor(normal, UsageTarget.EMPTY_ARRAY).isEmpty(), "Ordinary usage must keep its group");
-            var provider = new ConstructorUsageRules();
-            check(provider.createFilteringActions(view).length == 0, "Non-target views must not have the toggle");
-            ConstructorUsageRules.enable(view);
-            var toggle = (ToggleAction)provider.createFilteringActions(view)[0];
-            var event = constructorFilterEvent(toggle);
-            check(toggle.isSelected(event) && provider.getActiveRules(project).length == 0, "Constructor filter must start enabled");
-            toggle.setSelected(event, false);
-            var filter = provider.getActiveRules(project)[0];
+            var filter = HideConstructors.INSTANCE;
             check(!filter.isVisible(constructor, UsageTarget.EMPTY_ARRAY), "Turning off constructors must hide construction");
             check(filter.isVisible(normal, UsageTarget.EMPTY_ARRAY), "Turning off constructors must not hide ordinary usages");
-            toggle.setSelected(event, true);
-            check(view.isVisible(constructor), "Re-enabling constructors must restore constructor visibility");
         } finally {
             Disposer.dispose(view);
         }
@@ -418,10 +414,14 @@ public final class ConstructorLensIntegrationTestStarter implements ApplicationS
     }
 
     private static void verifyPopup(Project project, VirtualFile sourceFile, String declaration, Set<String> usages) throws Exception {
+        verifyPopup(project, sourceFile, declaration, usages, null);
+    }
+
+    private static void verifyPopup(Project project, VirtualFile sourceFile, String declaration, Set<String> usages, VirtualFile narrowScope) throws Exception {
         var done = new CompletableFuture<Void>();
-        var stage = new AtomicInteger();
+        var stage = new AtomicInteger(narrowScope == null ? 0 : -1);
         var destination = new AtomicInteger(-1);
-        var lastPopup = new AtomicReference<>("No usages table");
+        var lastPopup = new AtomicReference<>(narrowScope == null ? "No usages table" : "Waiting for the out-of-scope row");
         ApplicationManager.getApplication().invokeAndWait(() -> {
             PsiFile file = Objects.requireNonNull(PsiManager.getInstance(project).findFile(sourceFile));
             PsiClass sourceClass = declaration == null ? ReadAction.compute(() -> ((PsiJavaFile)file).getClasses()[0]) : null;
@@ -432,7 +432,7 @@ public final class ConstructorLensIntegrationTestStarter implements ApplicationS
             Editor editor = Objects.requireNonNull(FileEditorManager.getInstance(project).openTextEditor(descriptor, true));
             if (sourceClass != null) {
                 ShowUsagesAction.startFindUsagesWithResult(sourceClass, JBPopupFactory.getInstance().guessBestPopupLocation(editor), editor,
-                        GlobalSearchScope.fileScope(project, sourceFile));
+                        GlobalSearchScope.fileScope(project, narrowScope == null ? sourceFile : narrowScope));
             } else {
                 var actions = ActionManager.getInstance();
                 actions.tryToExecute(actions.getAction(IdeActions.ACTION_GOTO_DECLARATION), null, editor.getContentComponent(), ActionPlaces.UNKNOWN, true);
@@ -473,10 +473,25 @@ public final class ConstructorLensIntegrationTestStarter implements ApplicationS
                 var toggle = buttons.stream().filter(button -> "Show Constructor Usages".equals(button.getAction().getTemplateText())).findFirst();
                 var names = buttons.stream().map(button -> button.getAction().getTemplateText()).toList();
                 var rows = new ArrayList<String>();
+                int separatorRow = -1;
                 for (int i = 0; i < table.getRowCount(); i++) {
-                    if (table.getValueAt(i, 0) instanceof UsageNode node && node.getUsage() instanceof UsageInfo2UsageAdapter usage) {
-                        rows.add(usage.getClass().getSimpleName() + " at " + usage.getNavigationOffset());
+                    if (table.getValueAt(i, 0) instanceof UsageNode node) {
+                        if (node.getUsage() instanceof UsageInfo2UsageAdapter usage) {
+                            rows.add(usage.getClass().getSimpleName() + " at " + usage.getNavigationOffset());
+                        } else {
+                            separatorRow = i;
+                        }
                     }
+                }
+                if (stage.get() == -1) {
+                    if (rows.size() == 2 && separatorRow >= 0) {
+                        // ScopeFixture contains only two ordinary references; constructor usages are all outside this file.
+                        stage.set(0);
+                        table.setRowSelectionInterval(separatorRow, separatorRow);
+                        popup.closeOk(null);
+                        return;
+                    }
+                    continue;
                 }
                 lastPopup.set("Expected constructor offsets " + expectedRanges.keySet() + "; rows " + rows + "; buttons " + names
                         + toggle.map(button -> "; constructor filter selected: " + isConstructorFilterSelected(button)).orElse(""));
@@ -568,14 +583,14 @@ public final class ConstructorLensIntegrationTestStarter implements ApplicationS
         boolean seenOrdinary = false;
         boolean ordinaryBeforeConstructor = false;
         int firstConstructorRow = -1;
-        int previousOffset = -1;
+        var previousOffsets = new HashMap<VirtualFile, Integer>();
         ConstructorUsage firstConstructor = null;
         Set<Integer> constructorOffsets = new HashSet<>();
         for (int i = 0; i < table.getRowCount(); i++) {
             if (table.getValueAt(i, 0) instanceof UsageNode node && node.getUsage() instanceof UsageInfo2UsageAdapter result) {
                 int offset = result.getNavigationOffset();
-                check(offset >= previousOffset, "The native popup must preserve source order for same-file results");
-                previousOffset = offset;
+                Integer previousOffset = previousOffsets.put(result.getFile(), offset);
+                check(previousOffset == null || offset >= previousOffset, "The native popup must preserve source order for same-file results");
                 if (result instanceof ConstructorUsage constructor) {
                     check(constructorOffsets.add(offset), "Duplicate constructor result at " + offset);
                     if (!expectedRanges.isEmpty()) {

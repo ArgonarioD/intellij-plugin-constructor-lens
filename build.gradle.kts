@@ -2,12 +2,12 @@ import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
 
 plugins {
-    kotlin("jvm") version "2.2.21"
+    kotlin("jvm") version "2.3.21"
     id("org.jetbrains.intellij.platform") version "2.20.1"
 }
 
 group = "tech.argonariod.extension.intellij"
-version = "0.2.0"
+version = "0.2.1"
 
 repositories {
     mavenCentral()
@@ -18,9 +18,8 @@ repositories {
 
 fun resolveIdeaHome(location: String): File = file(location).let { root -> root.resolve("Contents").takeIf { it.isDirectory } ?: root }
 
-val cachedIdeaSdk = layout.projectDirectory.dir(".gradle/idea-sdk/IntelliJ IDEA.app").asFile
 val localIdeaSdk = providers.gradleProperty("ideaHome").orElse(providers.environmentVariable("IDEA_HOME")).map(::resolveIdeaHome)
-    .orNull ?: cachedIdeaSdk.takeIf { it.resolve("Contents/Resources/product-info.json").isFile }
+    .orNull
 val testIdeaHome = providers.gradleProperty("testIdeaHome").map(::resolveIdeaHome)
 
 kotlin {
@@ -30,7 +29,7 @@ kotlin {
 
 dependencies {
     intellijPlatform {
-        if (localIdeaSdk == null) intellijIdea("2025.3") else local(localIdeaSdk)
+        if (localIdeaSdk == null) intellijIdea("2026.1.1") else local(localIdeaSdk)
         bundledPlugin("com.intellij.java")
         bundledPlugin("org.jetbrains.kotlin")
     }
@@ -41,7 +40,7 @@ intellijPlatform {
     buildSearchableOptions = false
     pluginConfiguration {
         ideaVersion {
-            sinceBuild = "253.28294.334"
+            sinceBuild = "261.23567.138"
             untilBuild = "263.*"
         }
     }
@@ -77,7 +76,8 @@ fun registerIdeTest(taskName: String, gui: Boolean) = tasks.register<Exec>(taskN
     doFirst {
         val home = testIdeaHome.orNull ?: intellijPlatform.platformPath.toFile()
         commandLine(
-            "python3", launcher.asFile, home, sandbox.get().asFile, releaseArchive.get().asFile, testArchive.get().asFile, lombokJar.get(), gui.toString(),
+            "python3", launcher.asFile, home, sandbox.get().asFile, releaseArchive.get().asFile, testArchive.get().asFile,
+            lombokJar.get(), gui.toString(), "modern",
         )
     }
 }

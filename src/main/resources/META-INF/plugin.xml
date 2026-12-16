@@ -12,8 +12,8 @@
                 Kotlin named arguments work too.</li>
         </ul>
         <p>Press <b>⌘B</b> on the declaration or use <b>Show Usages</b>. Toggle <b>Show Constructor Usages</b> independently of read and write results.</p>
-        <p><b>Release lines:</b> Modern <code>0.2.x</code> supports IDEA 2025.3–2026.3 with Java, records, Lombok, and Kotlin (K2).
-            Legacy <code>0.1.x</code> is for Java, records, and Lombok on IDEA 2024.1–2025.2.</p>
+        <p><b>Release lines:</b> Modern <code>0.2.x</code> supports IDEA 2026.1.1–2026.3 with Java, records, Lombok, and Kotlin (K2).
+            Legacy <code>0.1.x</code> is for Java, records, and Lombok on IDEA 2024.1 through the initial 2026.1 release.</p>
         <hr>
         <p><b>一眼找到对象在哪儿创建，直接跳到给属性传值的实参。</b></p>
         <p>Constructor Lens 在 IntelliJ IDEA 原生用法弹窗里加了一个独立的构造器筛选。</p>
@@ -24,12 +24,12 @@
                 Kotlin 的命名参数也能准确定位。</li>
         </ul>
         <p>在声明处按 <b>⌘B</b>，或使用 <b>Show Usages（显示用法）</b>。构造器结果可以单独筛选，和普通的读写用法互不影响。</p>
-        <p><b>发布线：</b>Modern <code>0.2.x</code> 支持 IDEA 2025.3–2026.3，覆盖 Java、record、Lombok 和 Kotlin（K2）。
-            Legacy <code>0.1.x</code> 面向 IDEA 2024.1–2025.2，覆盖 Java、record 和 Lombok。</p>
+        <p><b>发布线：</b>Modern <code>0.2.x</code> 支持 IDEA 2026.1.1–2026.3，覆盖 Java、record、Lombok 和 Kotlin（K2）。
+            Legacy <code>0.1.x</code> 面向 IDEA 2024.1 至 2026.1 初版，覆盖 Java、record 和 Lombok。</p>
     ]]></description>
     <change-notes><![CDATA[
-        <p>First Modern release: find constructor usages and jump to the matching argument in Java, records, Lombok, and Kotlin (K2).</p>
-        <p>Modern 首发：在原生用法弹窗里查找 Java、record、Lombok 和 Kotlin（K2）的构造器用法，直接跳到给属性传值的实参。</p>
+        <p>Modern now starts at IDEA 2026.1.1. Search scope expansion uses the IDE's default behavior.</p>
+        <p>Modern 现从 IDEA 2026.1.1 起支持。扩大搜索范围沿用 IDE 的默认行为。</p>
     ]]></change-notes>
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.idea</depends>
@@ -46,6 +46,6 @@
         <projectService serviceInterface="com.intellij.find.actions.ShowUsagesManager" overrides="true" client="local"
                         serviceImplementation="tech.argonariod.extension.intellij.constructorlens.platform.NativeShowUsagesAdapter"/>
         <usageGroupingRuleProvider implementation="tech.argonariod.extension.intellij.constructorlens.platform.ConstructorUsageGroupingProvider"/>
-        <usageFilteringRuleProvider implementation="tech.argonariod.extension.intellij.constructorlens.platform.ConstructorUsageRules"/>
+        <usageFilteringRuleProvider implementation="tech.argonariod.extension.intellij.constructorlens.platform.ModernConstructorUsageRules"/>
     </extensions>
 </idea-plugin>

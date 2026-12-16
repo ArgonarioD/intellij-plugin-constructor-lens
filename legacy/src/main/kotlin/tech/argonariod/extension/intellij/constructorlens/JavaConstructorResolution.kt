@@ -19,7 +19,11 @@ internal fun PsiMethod.implicitConstructorOwner(): PsiClass? = containingClass
 
 internal fun matchesImplicitCreation(owner: PsiClass, creation: PsiNewExpression): Boolean {
     val constructor = creation.resolveConstructor()
-    if (constructor != null) return resolvesToImplicit(owner, constructor)
+    if (constructor != null) {
+        if (!resolvesToImplicit(owner, constructor)) return false
+        // Starting with IDEA 2025.3, PSI can resolve an invalid argument list to a synthetic default constructor.
+        return creation.argumentList?.isEmpty == true || !owner.hasImplicitDefaultConstructor()
+    }
     val arguments = creation.argumentList ?: return false
     if (!owner.hasImplicitDefaultConstructor() || !arguments.isEmpty) return false
     if (owner.hasModifierProperty(PsiModifier.ABSTRACT) && creation.anonymousClass == null) return false

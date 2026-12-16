@@ -34,10 +34,11 @@ var user = new User("Ada", 37);
 
 | 发布线 | IntelliJ IDEA | 功能 | 版本 |
 | --- | --- | --- | --- |
-| **Modern `0.2.x`** | **2025.3–2026.3** | Java、`record`、Lombok，以及 Kotlin 主构造器查找和实参跳转（K2）。 | `0.2.0` |
-| **Legacy `0.1.x`** | **2024.1–2025.2** | Java、`record` 和 Lombok。 | `0.1.1` |
+| **Modern `0.2.x`** | **2026.1.1–2026.3** | Java、`record`、Lombok，以及 Kotlin 主构造器查找和实参跳转（K2）。 | `0.2.1` |
+| **Legacy `0.1.x`** | **2024.1–2026.1 初版** | Java、`record` 和 Lombok。 | `0.1.2` |
 
-两条发布线使用同一个插件 ID，Marketplace 会提供与当前 IDE 兼容且已通过审核的最新版本。各版本的具体说明见[已知问题](wiki/zh/known-issues.md)。
+两条发布线使用同一个插件 ID，Marketplace 会提供与当前 IDE 兼容且已通过审核的最新版本。
+Legacy 的构造器筛选按钮也可能出现在没有构造器结果的弹窗里，不影响普通用法。各版本的具体说明见[已知问题](wiki/zh/known-issues.md)。
 
 ## 安装和上手
 

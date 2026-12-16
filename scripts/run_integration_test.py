@@ -12,6 +12,7 @@ def main():
     home, sandbox, release, test_plugin = (Path(argument).resolve() for argument in sys.argv[1:5])
     lombok = sys.argv[5]
     gui = sys.argv[6] == 'true'
+    release_line = sys.argv[7]
     sandbox.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix='run-', dir=sandbox))
     plugins = run / 'plugins'
@@ -40,7 +41,7 @@ def main():
                '-Didea.skip.config.import=true', '-Dsplash=false',
                '-Dide.experimental.ui.onboarding=false',
                '-Didea.auto.reload.plugins=false', '-Didea.disable.non.bundled.plugins=false',
-               '-cp', classpath, 'com.intellij.idea.Main', 'constructor-lens-integration-test', str(run), str(result)]
+               '-cp', classpath, 'com.intellij.idea.Main', 'constructor-lens-integration-test', str(run), str(result), release_line]
     if lombok:
         command.append(str(Path(lombok).resolve(strict=True)))
     print(f'IDEA integration test sandbox: {run}', flush=True)

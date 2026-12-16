@@ -9,8 +9,8 @@
             <li>Spot Java default constructors, implicit record constructors, and Lombok-generated constructors among ordinary class references.</li>
             <li>Jump from a record component or Lombok field directly to its argument, such as <code>37</code> in <code>new User("Ada", 37)</code>.</li>
         </ul>
-        <p><b>Legacy 0.1.x:</b> Java, records, and Lombok on IDEA 2024.1–2025.2.
-            <b>Modern 0.2.x:</b> also supports Kotlin (K2) on IDEA 2025.3–2026.3.</p>
+        <p><b>Legacy 0.1.x:</b> Java, records, and Lombok on IDEA 2024.1 through the initial 2026.1 release.
+            <b>Modern 0.2.x:</b> also supports Kotlin (K2) on IDEA 2026.1.1–2026.3.</p>
         <hr>
         <p><b>找到 Java 对象在哪儿创建，直接跳到给属性传值的实参。</b></p>
         <p>在类名或属性的声明处按 <b>⌘B</b>，或使用 <b>Show Usages（显示用法）</b>。构造器结果在原生弹窗里可以单独筛选。</p>
@@ -18,12 +18,12 @@
             <li>从普通类引用里辨认出 Java 默认构造器、record 隐式构造器和 Lombok 生成的构造器。</li>
             <li>从 record 组件或 Lombok 字段直接跳到对应实参，例如 <code>new User("Ada", 37)</code> 里的 <code>37</code>。</li>
         </ul>
-        <p><b>Legacy 0.1.x：</b>支持 IDEA 2024.1–2025.2 的 Java、record 和 Lombok。
-            <b>Modern 0.2.x：</b>支持 IDEA 2025.3–2026.3，还提供 Kotlin（K2）导航。</p>
+        <p><b>Legacy 0.1.x：</b>支持 IDEA 2024.1 至 2026.1 初版的 Java、record 和 Lombok。
+            <b>Modern 0.2.x：</b>支持 IDEA 2026.1.1–2026.3，还提供 Kotlin（K2）导航。</p>
     ]]></description>
     <change-notes><![CDATA[
-        <p>Added the missing plugin icon and a link to the source repository. Features and IDE compatibility are unchanged.</p>
-        <p>补齐插件图标和源码仓库链接，功能与 IDE 兼容范围不变。</p>
+        <p>Added support for IDEA 2025.3 and the initial 2026.1 release. Constructor filtering now uses the IDE's standard usage filtering controls.</p>
+        <p>新增对 IDEA 2025.3 和 2026.1 初版的支持。构造器筛选改用 IDE 的标准用法筛选机制。</p>
     ]]></change-notes>
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.idea</depends>
@@ -34,4 +34,8 @@
         <usageGroupingRuleProvider implementation="tech.argonariod.extension.intellij.constructorlens.platform.ConstructorUsageGroupingProvider"/>
         <usageFilteringRuleProvider implementation="tech.argonariod.extension.intellij.constructorlens.platform.ConstructorUsageRules"/>
     </extensions>
+    <actions>
+        <action id="tech.argonariod.extension.constructorlens.showConstructors" class="com.intellij.openapi.actionSystem.EmptyAction"
+                text="Show Constructor Usages" description="Show constructor calls and arguments identified by Constructor Lens" icon="AllIcons.Nodes.Method"/>
+    </actions>
 </idea-plugin>

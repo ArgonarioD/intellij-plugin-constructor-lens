@@ -8,7 +8,7 @@ plugins {
 }
 
 group = rootProject.group
-version = "0.1.1"
+version = "0.1.2"
 
 repositories {
     mavenCentral()
@@ -51,7 +51,7 @@ dependencies {
     }
 }
 
-val legacyIdeBuilds = listOf("2024.1", "2024.1.7", "2024.2", "2024.3", "2025.1", "2025.2")
+val legacyIdeBuilds = listOf("2024.1", "2024.1.7", "2024.2", "2024.3", "2025.1", "2025.2", "2025.3", "2026.1")
 
 intellijPlatform {
     projectName = rootProject.name
@@ -60,7 +60,7 @@ intellijPlatform {
     pluginConfiguration {
         ideaVersion {
             sinceBuild = "241.14494.240"
-            untilBuild = "252.*"
+            untilBuild = "261.22158.277" // IDEA 2026.1 GA; Modern starts at 2026.1.1.
         }
     }
     pluginVerification.ides {
@@ -93,7 +93,7 @@ fun registerIdeTest(taskName: String, gui: Boolean) = tasks.register<Exec>(taskN
         val root = testHome.orNull ?: intellijPlatform.platformPath.toFile()
         val home = root.resolve("Contents").takeIf { it.isDirectory } ?: root
         commandLine("python3", rootProject.file("scripts/run_integration_test.py"), home, sandbox.get().asFile,
-            releaseArchive.get().asFile, testArchive.get().asFile, lombokJar.get(), gui.toString())
+            releaseArchive.get().asFile, testArchive.get().asFile, lombokJar.get(), gui.toString(), "legacy")
     }
 }
 

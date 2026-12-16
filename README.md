@@ -34,10 +34,11 @@ Show usages on `User` to find the construction site. Show usages on `age` to jum
 
 | Release line | IntelliJ IDEA | Features | Version |
 | --- | --- | --- | --- |
-| **Modern `0.2.x`** | **2025.3–2026.3** | Java, records, Lombok, and Kotlin primary constructor and argument navigation (K2). | `0.2.0` |
-| **Legacy `0.1.x`** | **2024.1–2025.2** | Java, records, and Lombok. | `0.1.1` |
+| **Modern `0.2.x`** | **2026.1.1–2026.3** | Java, records, Lombok, and Kotlin primary constructor and argument navigation (K2). | `0.2.1` |
+| **Legacy `0.1.x`** | **2024.1–2026.1 (initial release)** | Java, records, and Lombok. | `0.1.2` |
 
 Both lines use the same plugin ID. Marketplace offers the latest approved version compatible with your IDE.
+On Legacy, the constructor filter can also appear in searches with no constructor results; it does not affect ordinary results.
 See [Known issues](wiki/en/known-issues.md) for version-specific notes.
 
 ## Install and try it

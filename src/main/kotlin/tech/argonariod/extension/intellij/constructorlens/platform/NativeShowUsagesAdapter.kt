@@ -30,7 +30,7 @@ internal class NativeShowUsagesAdapter : ShowUsagesManager() {
                 computeReadAction { findSearch(parameters.editor, actionHandler) }?.let { ConstructorUsageHandler(actionHandler, it) }
             else -> null
         }
-        if (handler != null) ConstructorUsageRules.enable(usageView)
+        if (handler != null) ModernConstructorUsageRules.enable(usageView)
         return super.showElementUsagesWithResult(parameters, handler ?: actionHandler, usageView)
     }
 
@@ -64,11 +64,6 @@ private class ConstructorUsageHandler(
     override fun afterOpen(popup: AbstractPopup) = original.afterOpen(popup)
 
     override fun beforeClose(reason: String) = original.beforeClose(reason)
-
-    // Keep the wrapper when the native callback restarts the search with a wider scope.
-    @Suppress("UnstableApiUsage")
-    override fun enableMaximalScopeSearch(parameters: ShowUsagesParameters): Runnable =
-        super.enableMaximalScopeSearch(parameters)
 
     private fun withConstructorHandling(handler: ShowUsagesActionHandler?): ShowUsagesActionHandler? =
         handler?.let { ConstructorUsageHandler(it, target) }
